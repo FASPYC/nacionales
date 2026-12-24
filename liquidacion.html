@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Liquidación de gastos · FASPYC</title>
+<link rel="stylesheet" href="estilo.css?v=4">
+<link rel="stylesheet" href="liquidacion.css?v=4">
+</head>
+<body>
+<div class="p no-papel" id="marco">
+  <div class="h"><div><b>Liquidación de gastos</b><small>Página de la Federación · solo con tu clave</small></div><span class="tag" id="etiqueta">FASPYC</span></div>
+  <div id="pEntrada" class="s uno"><form id="fEntrada" class="entrada"><div class="f"><label for="clave">Clave de la Federación</label><input id="clave" type="password" autocomplete="current-password" required></div><div id="mEntrada" class="m"></div><div style="margin-top:10px"><button id="bEntrar">Entrar</button></div></form></div>
+  <div id="pElegir" class="s uno oculto"><h3>Elige el campeonato</h3><div class="bt" id="elegir"></div><div id="mElegir" class="m"></div></div>
+  <div id="pBarra" class="s uno oculto"><div class="t"><span id="aviso" role="status"></span><span class="bt"><a class="enlace" href="federacion.html" style="padding:9px 14px;font-size:14px">Volver</a><button class="o" id="bGuardar">Guardar</button><button id="bPdf">Imprimir en PDF</button></span></div>
+    <div class="lg">Escribe en las casillas de la hoja: las cuentas y el reparto se hacen solos. Las firmas son a mano.</div></div>
+</div>
+<div id="hoja" class="hoja oculto"></div>
+<script src="comun.js?v=4"></script>
+<script src="liquidacion.js?v=4"></script>
+</body>
+</html>

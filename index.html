@@ -1,4 +1,52 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow">
-<title>Inscripción de nacionales · FASPYC</title><link rel="stylesheet" href="estilo.css"></head>
-<body><div class="p"><div class="h"><div><b>Inscripción de campeonatos nacionales</b><small>Federación de Pesca y Casting del Principado de Asturias</small></div></div><div class="s uno">Página en preparación.</div></div></body></html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Inscripción de nacionales · FASPYC</title>
+<link rel="stylesheet" href="estilo.css?v=4">
+</head>
+<body>
+<div class="p">
+  <div class="h"><div><b id="titulo">Inscripción de campeonatos nacionales</b><small id="subtitulo">Federación de Pesca y Casting del Principado de Asturias</small></div></div>
+  <div class="pz oculto" id="plazo"></div>
+  <div class="s uno" id="cargando">Cargando…</div>
+
+  <div id="pEntrada" class="s uno oculto">
+    <h3>Club</h3>
+    <form id="fEntrada" class="g">
+      <div class="f" style="grid-column:span 6"><label for="club">Club</label><select id="club" required></select></div>
+      <div class="f" style="grid-column:span 3"><label for="clave">Clave del club</label><input id="clave" type="password" autocomplete="off" required></div>
+      <div class="f" style="grid-column:span 3;align-self:end"><button id="bEntrar">Entrar</button></div>
+    </form>
+    <div id="mEntrada" class="m" role="alert"></div>
+  </div>
+
+  <div id="pForm" class="oculto">
+    <div class="s uno"><h3 id="nombreClub"></h3><div class="g">
+      <div class="f" style="grid-column:span 7" id="f_responsable"><label for="responsable">Responsable del club</label><input id="responsable" maxlength="100"></div>
+      <div class="f" style="grid-column:span 5" id="f_tel"><label for="tel">Teléfono del responsable</label><input id="tel" inputmode="tel" maxlength="20"></div></div>
+      <div id="avisoClub" class="w" style="margin-top:8px"></div></div>
+    <div class="s no-papel oculto" id="bFicha"></div>
+    <div class="s"><h3>Inscritos <i class="no-papel">solo entran los que están completos y comprobados</i></h3>
+      <div class="tabla"><table><thead><tr><th style="width:40px">Nº<th>Nombre y apellidos<th>Participa como<th class="solo-papel-c">Opción<th style="width:120px">Situación<th class="no-papel" style="width:170px"></tr></thead><tbody id="lista"></tbody></table></div>
+      <div class="bt no-papel" id="mas" style="margin-top:9px"></div></div>
+    <div class="s"><h3>Importe</h3><div class="tabla" id="importe"></div></div>
+    <div class="s no-papel" id="bJust"><h3>Justificantes de los ingresos <i>PDF o foto legible · pueden ser superiores, nunca inferiores</i></h3><div class="tabla" id="just"></div></div>
+    <div class="s no-papel">
+      <div class="t"><span id="faltan" class="no" role="status"></span><span class="bt"><button class="o" id="bGuardar">Guardar y seguir más tarde</button><button class="o" id="bPdf">Imprimir en PDF</button><button id="bEnviar">Enviar inscripción</button></span></div>
+      <div id="mForm" class="m" role="alert"></div></div>
+  </div>
+
+  <div id="pEnviada" class="oculto">
+    <div class="s uno"><div class="caja" id="resultado"></div><div id="resumen" style="margin-top:12px"></div>
+      <div class="bt no-papel" style="margin-top:12px"><button id="bPdf2">Guardar en PDF</button></div></div>
+    <div class="s no-papel"><h3>Pedir una modificación</h3><div class="f"><label for="motivo">Qué quieres cambiar</label><input id="motivo" maxlength="500"></div>
+      <div id="mMotivo" class="m"></div><div style="margin-top:8px"><button class="o" id="bMotivo">Pedir permiso a la Federación</button></div></div>
+  </div>
+</div>
+<script src="comun.js?v=4"></script>
+<script src="inscripcion.js?v=4"></script>
+</body>
+</html>

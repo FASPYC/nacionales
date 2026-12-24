@@ -39,3 +39,8 @@ button.o{background:#fff;color:#35505f}button.u{padding:5px 9px;font-size:12px}b
  input,select{background:#fff!important;border:1px solid #888!important;color:#000!important;min-height:0;padding:3px 5px;font-size:11px;appearance:none;-webkit-appearance:none;opacity:1}
  .f label{color:#333;font-size:9.5px}th{background:#e6e6e6;color:#000}td,th{border-color:#888;padding:3px 5px}.ok,.no,.w,.m{color:#000}
 }
+.subir{display:block;text-align:center;background:#35505f;color:#fff;border:1px solid #35505f;border-radius:4px;padding:5px 6px;font-size:12px;font-weight:600;cursor:pointer;position:relative}
+.subir.v{background:#fff;color:#35505f;border-color:#9fb3bd}.subir input{position:absolute;inset:0;opacity:0;min-height:0;cursor:pointer}
+.solo-papel-c{display:none}
+@media print{.solo-papel-c{display:table-cell}.caja{background:#fff!important;border-color:#000}}
+.enlace{border:1px solid #35505f;border-radius:4px;padding:5px 9px;font-size:12px;font-weight:600;color:#35505f;text-decoration:none}

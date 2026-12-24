@@ -6,9 +6,9 @@ const sub = d => d.haySubvencion === 'SI', cap = d => d.vaCapitan === 'SI', ropa
 const BLOQUES = [
   ['1. Datos de la convocatoria', 'vienen de la FEPYC, solo revisar', [
     ['nombre', 'Campeonato', 12, 'texto'],
-    ['modalidad', 'Modalidad', 4, 'lista', { op: [['SALMONIDOS', 'Salmónidos'], ['MAR COSTA', 'Mar costa'], ['EMBARCACION FONDEADA', 'Embarcación fondeada'], ['CARNIVOROS', 'Carnívoros'], ['CIPRINIDOS', 'Ciprínidos'], ['CORCHEO', 'Corcheo']] }],
+    ['modalidad', 'Modalidad', 4, 'lista', { op: [['SALMONIDOS', 'Salmónidos'], ['MAR COSTA', 'Mar costa'], ['EMBARCACION FONDEADA', 'Embarcación fondeada'], ['CARNIVOROS', 'Carnívoros'], ['CIPRINIDOS', 'Ciprínidos'], ['CORCHEO', 'Corcheo'], ['PESCA DESDE ROCA', 'Pesca desde roca'], ['SPINNING', 'Spinning desde costa']] }],
     ['medio', 'Río o mar', 4, 'lista', { op: [['RIO', 'Río o agua dulce'], ['MAR', 'Mar']] }],
-    ['tipo', 'Tipo', 4, 'lista', { op: [['INDIVIDUAL', 'Individual'], ['DUOS', 'Dúos']] }],
+    ['tipo', 'Tipo', 4, 'lista', { op: [['INDIVIDUAL', 'Individual'], ['DUOS', 'Dúos'], ['CLUBES', 'Clubes (por equipos)']] }],
     ['fechaInicio', 'Primer día', 4, 'fecha'], ['fechaFin', 'Último día', 4, 'fecha'], ['cierreFepyc', 'Cierre FEPYC', 4, 'fecha'],
     ['escenario', 'Escenario', 6, 'texto'], ['concentracion', 'Concentración: lugar, día y hora', 6, 'texto'],
     ['precioA', 'Opción A', 3, 'euros'], ['precioB', 'Opción B', 3, 'euros'], ['precioB2', 'Opción B2, si la hay', 3, 'euros', { libre: 1 }], ['cuotaCapitan', 'Capitán / acompañante', 3, 'euros'],
@@ -16,7 +16,7 @@ const BLOQUES = [
   ['2. Código y plazos', '', [
     ['codigo', 'Código, el mismo del ingreso', 4, 'texto'], ['plazoClubes', 'Límite clubes: inscripción y pago', 4, 'fecha'],
     ['plazoGastos', 'Límite para presentar gastos', 4, 'fijo']]],
-  ['3. Subvención de deportistas', '', [
+  ['3. Subvención de deportistas', 'si no hubo Campeonato de Asturias de esta especialidad, pon NO', [
     ['haySubvencion', '¿Hay subvención?', 3, 'lista', { op: SN }], ['porcentaje', 'Porcentaje del módulo', 3, 'numero', { si: sub }],
     ['vehiculos', 'Vehículos', 3, 'numero', { si: sub }], ['transporte', 'Viajan en', 3, 'lista', { op: [['COCHE', 'Coche'], ['AVION', 'Avión'], ['BARCO', 'Barco']], si: sub }],
     ['reparto', 'Reparto del viaje', 6, 'lista', { op: [['CONDUCTORES', 'Entre los conductores'], ['TODOS', 'Entre todos los subvencionados']], si: sub }],
@@ -24,9 +24,10 @@ const BLOQUES = [
   ['4. Capitán', '', [
     ['vaCapitan', '¿Va capitán?', 3, 'lista', { op: SN }], ['capitanCuota', 'Cuota subvencionada', 3, 'lista', { op: SN, si: cap }],
     ['capitanVehiculo', 'Vehículo subvencionado', 3, 'lista', { op: SN, si: cap }], ['capitanHotel', 'Hotel subvencionado', 3, 'lista', { op: SN, si: cap }]]],
-  ['5. Acompañantes y reservas', '', [
+  ['5. Equipo, acompañantes y reservas', '', [
+    ['porEquipo', 'Deportistas por equipo', 3, 'numero', { si: d => d.tipo === 'CLUBES' }],
     ['acompanantes', '¿Acompañantes?', 3, 'lista', { op: SN }], ['cenaSuelta', '¿Cena de clausura suelta?', 3, 'lista', { op: SN }],
-    ['reservas', '¿Reservas?', 3, 'lista', { op: SN }], ['numReservas', 'Cuántas reservas', 3, 'numero', { si: d => d.reservas === 'SI' }]]],
+    ['reservas', '¿Reservas?', 3, 'lista', { op: SN }], ['numReservas', 'Cuántas reservas como máximo', 3, 'numero', { si: d => d.reservas === 'SI' }]]],
   ['6. Ropa', '', [
     ['hayRopa', '¿Hay uniformidad?', 3, 'lista', { op: SN }], ['uniformidad', 'Cuál', 3, 'texto', { si: ropa }], ['precioRopa', 'Precio', 2, 'euros', { si: ropa }],
     ['ropaObligatoria', '¿Obligatoria?', 2, 'lista', { op: SN, si: ropa }], ['ropaCapitan', '¿También capitán?', 2, 'lista', { op: SN, si: ropa }]]],
@@ -60,7 +61,8 @@ $('fEntrada').onsubmit = ev => {
     const r = await pedir('fedEntrar', { clave: $('clave').value.trim() });
     $('mEntrada').textContent = r.ok ? '' : r.error;
     if (!r.ok) return;
-    pase = r.pase; habituales = r.habituales; $('clave').value = '';
+    pase = r.pase; try { sessionStorage.setItem('pase', pase); } catch (e) { /* sin memoria: se vuelve a pedir la clave */ }
+    habituales = r.habituales; $('clave').value = '';
     if (!$('pFicha').dataset.enCurso) { pintarLista(r.campeonatos); if (convocatoria) abrirNuevo(); else ver('pLista'); }
     else ver('pFicha');           // la sesión había caducado: se sigue donde estaba
   });
@@ -70,7 +72,7 @@ function pintarLista(l) {
     const fuera = c.estado === 'SI' && c.plazo && c.plazo < hoyIso();
     const s = c.estado === 'BORRADOR' ? '<span class="w">Borrador</span>' : c.estado === 'SI' && !fuera ? '<span class="ok">Abierto</span>' : `<span class="no">${fuera ? 'Plazo cerrado' : 'Cerrado'}</span>`;
     const b = c.estado === 'BORRADOR' ? '' : `<button class="o u" data-abrir="${c.estado === 'SI' ? 0 : 1}" data-c="${esc(c.codigo)}">${c.estado === 'SI' ? 'Cerrar' : 'Abrir'}</button>`;
-    return `<tr><td><b>${esc(c.codigo)}</b><td>${esc(c.nombre)}<td>${corta(c.inicio)}<td>${corta(c.plazo)}<td class="n">${c.inscritos}<td>${s}<td><span class="bt"><button class="u" data-ver="${esc(c.codigo)}">Ver y cambiar</button>${b}</span></tr>`;
+    return `<tr><td><b>${esc(c.codigo)}</b><td>${esc(c.nombre)}<td>${corta(c.inicio)}<td>${corta(c.plazo)}<td class="n">${c.inscritos}<td>${s}<td><span class="bt"><button class="u" data-ver="${esc(c.codigo)}">Ver y cambiar</button>${b}${c.estado === 'BORRADOR' ? '' : `<a class="enlace" href="liquidacion.html?cto=${encodeURIComponent(c.codigo)}">Liquidación</a>`}</span></tr>`;
   }).join('') : '<tr><td colspan="7">Todavía no hay ninguno preparado.</tr>';
 }
 $('lista').onclick = ev => {
