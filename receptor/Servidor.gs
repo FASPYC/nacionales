@@ -167,12 +167,14 @@ function nacLista_() {
   }).sort(function (a, b) { return b.inicio.localeCompare(a.inicio); });
 }
 
-/** Lo que casi nunca cambia, tomado del último campeonato guardado. */
+/** Lo que casi nunca cambia: la cuenta queda fija desde la primera vez; el resto, del último campeonato guardado. */
 function nacHabituales_() {
   const filas = nacTabla_('NACIONALES').filas;
   const ultimo = filas.length ? nacDatos_(filas[filas.length - 1]) : {};
   const h = {};
   ['cuenta', 'uniformidad', 'precioRopa'].forEach(function (c) { if (ultimo[c]) h[c] = ultimo[c]; });
+  const fija = nacTexto_(PropertiesService.getScriptProperties().getProperty('CUENTA_INGRESO'));
+  if (fija) h.cuenta = fija;
   return h;
 }
 
@@ -333,6 +335,7 @@ function nacFedGuardar_(p) {
       tabla.hoja.getRange(fila._fila, tabla.cabeceras.indexOf('ENLACE CLUBES') + 1).setRichTextValue(
           SpreadsheetApp.newRichTextValue().setText('Inscripción ' + d.codigo).setLinkUrl(nacEnlace_(d.codigo)).build());
     }
+    if (/^ES\d{22}$/.test(d.cuenta)) PropertiesService.getScriptProperties().setProperty('CUENTA_INGRESO', d.cuenta);
     nacGuardarSubvencionados_(d.codigo, d.haySubvencion === 'NO' ? [] : d.subvencionados);
     SpreadsheetApp.flush();
     return { ok: true, codigo: d.codigo, estado: estado, enlace: borrador ? '' : nacEnlace_(d.codigo), campeonatos: nacLista_() };
