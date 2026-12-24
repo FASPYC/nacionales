@@ -1,5 +1,5 @@
 /* Común a las páginas de nacionales. Aquí no se guarda ningún dato personal ni ninguna clave. */
-const RECEPTOR = '';   // dirección del receptor (proyecto NACIONALES)
+const RECEPTOR = 'https://script.google.com/macros/s/AKfycbynCeNoRuj8fzgCyGymuMCL6yLEiTzNWPWqx-5X_j8aMJx4zzI8fLJjoSJ85Hod8IAjuw/exec';   // dirección del receptor (proyecto NACIONALES)
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
