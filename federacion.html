@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Preparar campeonato nacional · FASPYC</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<div class="p">
+  <div class="h"><div><b>Preparar campeonato nacional</b><small>Página de la Federación · solo con tu clave</small></div><span class="tag" id="etiqueta">FASPYC</span></div>
+
+  <div id="pEntrada" class="s uno">
+    <form id="fEntrada" class="entrada">
+      <div class="f"><label for="clave">Clave de la Federación</label><input id="clave" type="password" autocomplete="current-password" required></div>
+      <div id="mEntrada" class="m"></div>
+      <div style="margin-top:10px"><button id="bEntrar">Entrar</button></div>
+    </form>
+  </div>
+
+  <div id="pLista" class="s uno oculto">
+    <div class="t" style="margin-bottom:10px"><h3 style="margin:0">Campeonatos nacionales</h3><button id="bNuevo">+ Preparar campeonato nuevo</button></div>
+    <div class="tabla"><table><thead><tr><th>Código<th>Campeonato<th>Fecha<th>Plazo clubes<th class="n">Inscritos<th>Situación<th></tr></thead><tbody id="lista"></tbody></table></div>
+    <div id="mLista" class="m"></div>
+  </div>
+
+  <div id="pFicha" class="oculto">
+    <div id="hecho" class="s uno no-papel oculto"></div>
+    <div id="bloques"></div>
+    <div class="s">
+      <div class="lg no-papel"><span></span>Viene puesto<span class="q"></span>Falta por rellenar</div>
+      <div class="t no-papel" style="margin-top:10px">
+        <span id="faltan" class="no" role="status"></span>
+        <span class="bt"><button class="o" id="bVolver" type="button">Volver</button><button class="o" id="bPdf" type="button">Imprimir en PDF</button><button class="o" id="bBorrador" type="button">Guardar borrador</button><button id="bCrear" type="button">Crear enlace de inscripción</button></span>
+      </div>
+      <div id="mFicha" class="m" role="alert"></div>
+    </div>
+  </div>
+</div>
+<script src="comun.js"></script>
+<script src="federacion.js"></script>
+</body>
+</html>
