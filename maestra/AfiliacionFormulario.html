@@ -1,0 +1,62 @@
+<!-- PROYECTO: MAESTRA  ·  ARCHIVO: AfiliacionFormulario.html  ·  Cuota de afiliación en la pantalla de entrada -->
+<script>
+let afi = null, afiArchivo = null;
+
+/** Se ve debajo de club y clave, solo si al club le falta la cuota de ese año. */
+function pedirAfiliacion(datos) { afi = datos; afiArchivo = null; pintarAfiliacion(); }
+function quitarAfiliacion() { afi = null; afiArchivo = null; pintarAfiliacion(); }
+
+function pintarAfiliacion() {
+  const caja = $('bloqueAfiliacion');
+  caja.classList.toggle('oculto', !afi);
+  if (!afi) { caja.innerHTML = ''; return; }
+  const texto = afi.ok ? '' : afi.leyendo ? 'Comprobando el justificante…' : afi.pendiente ? 'Lo está revisando la Federación. Vuelve a entrar cuando te avise.'
+      : afi.error ? afi.error : afi.denegada ? 'La Federación no ha aceptado el justificante. Adjunta otro.' : 'Falta el justificante.';
+  caja.innerHTML = '<div class="caja"><h2>Cuota de afiliación a la Federación ' + afi.anio + ' <span class="ayuda">(solo se pide una vez al año)</span></h2>' +
+    '<div class="total"><span>Afiliación del club ' + afi.anio + '</span><span>' + euros(afi.importe) + '</span></div>' +
+    '<div class="info">Concepto del ingreso: <b>' + esc(afi.concepto) + '</b>' +
+      (afi.cuenta ? '<br>Cuenta de ingreso: <b>' + esc(String(afi.cuenta).replace(/(.{4})/g, '$1 ').trim()) + '</b>' : '') + '</div>' +
+    (afi.ok ? '<div class="correcto" style="margin-top:10px">Cuota comprobada ✓ Vale todo ' + afi.anio + '.</div><button id="btnAfiEntrar" class="boton boton-principal">Entrar en el formulario</button>'
+      : (afi.pendiente || afi.leyendo ? '' : '<div class="campo" style="margin-top:10px"><label>Justificante de la cuota (PDF, JPG o PNG)</label>' +
+          '<input id="fileAfiliacion" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"></div>') +
+        '<div class="msg-error" style="margin-top:8px;' + (afi.pendiente || afi.leyendo ? 'color:#555' : '') + '">' + esc(texto) + '</div>' +
+        (afi.revision ? '<button id="btnAfiRevision" class="boton boton-secundario">Que lo revise la Federación</button>' : '') +
+        '<div class="nota">El formulario de inscripción se abre cuando la cuota esté comprobada.</div>') + '</div>';
+  if ($('fileAfiliacion')) $('fileAfiliacion').onchange = function () { leerAfiliacion(this.files[0]); };
+  if ($('btnAfiRevision')) $('btnAfiRevision').onclick = function () { enviarAfiliacion(true); };
+  if ($('btnAfiEntrar')) $('btnAfiEntrar').onclick = function () { quitarAfiliacion(); entrar(); };
+}
+
+function leerAfiliacion(file) {
+  if (!file) return;
+  afi.error = '';
+  if (TIPOS_ARCHIVO.indexOf(file.type) === -1) { afi.error = 'Solo se admite PDF, JPG o PNG.'; pintarAfiliacion(); return; }
+  if (file.size > 10 * 1024 * 1024) { afi.error = 'El archivo pesa más de 10 MB.'; pintarAfiliacion(); return; }
+  const mia = afi, lector = new FileReader();
+  afi.leyendo = true; pintarAfiliacion();
+  lector.onload = function () {
+    if (mia !== afi) return;
+    afiArchivo = { tipo: file.type, base64: String(lector.result).split(',')[1] };
+    enviarAfiliacion(false);
+  };
+  lector.onerror = function () { if (mia === afi) { afi.leyendo = false; afi.error = 'No se puede abrir el archivo.'; pintarAfiliacion(); } };
+  lector.readAsDataURL(file);
+}
+
+function enviarAfiliacion(revision) {
+  const mia = afi;
+  const acabar = function (r) {
+    if (mia !== afi) return;                      // ha cambiado de club mientras tanto
+    afi.leyendo = false; afi.ok = !!r.ok; afi.error = r.ok ? '' : r.error; afi.pendiente = !!r.pendiente;
+    afi.revision = !r.ok && !r.pendiente && (!!r.revision || revision);
+    pintarAfiliacion();
+  };
+  afi.leyendo = true; afi.revision = false; pintarAfiliacion();
+  google.script.run
+    .withSuccessHandler(acabar)
+    .withFailureHandler(function (e) { acabar({ ok: false, error: 'Error de conexión: ' + e.message }); })
+    .adjuntarAfiliacion($('selCampeonato').value, $('selClub').value, $('txtClave').value.trim(), afiArchivo, revision);
+}
+
+['selCampeonato', 'selClub', 'txtClave'].forEach(function (id) { $(id).addEventListener('input', function () { if (afi) quitarAfiliacion(); }); });
+</script>

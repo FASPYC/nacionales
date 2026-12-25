@@ -65,6 +65,7 @@ $('fEntrada').onsubmit = ev => {
     habituales = r.habituales; $('clave').value = '';
     if (!$('pFicha').dataset.enCurso) { pintarLista(r.campeonatos); if (convocatoria) abrirNuevo(); else ver('pLista'); }
     else ver('pFicha');           // la sesión había caducado: se sigue donde estaba
+    afiliacion('');
   });
 };
 function pintarLista(l) {
@@ -101,6 +102,26 @@ function abrirNuevo() {
   if (d.medio) proponer(); proponerPlazo();
   pintarFicha(); ver('pFicha');
 }
+
+/* ---------- Cuota de afiliación de los clubes ---------- */
+{ const h = new Date(), y = h.getFullYear(), p = Math.max(2027, h.getMonth() >= 10 ? y + 1 : y);      // en noviembre y diciembre, la del año siguiente
+  $('afiAnio').innerHTML = [p - 1, p, p + 1].filter(x => x >= 2027).map(x => `<option${x === p ? ' selected' : ''}>${x}</option>`).join(''); }
+async function afiliacion(hacer, datos) {
+  const anio = $('afiAnio').value, r = await pedir('fedAfiliacion', Object.assign({ pase, anio, hacer }, datos));
+  if (anio !== $('afiAnio').value) return;
+  $('mCuota').className = 'm'; if (!r.ok) return fallo(r, 'mCuota');
+  $('mCuota').textContent = hacer === 'CUOTA' ? 'Cuota de ' + anio + ' guardada: ' + euros(r.importe) : ''; if (hacer === 'CUOTA') $('mCuota').className = 'ok';
+  $('afiImporte').value = String(r.importe.toFixed(2)).replace('.', ',');
+  const S = { PAGADA: '<span class="ok">✓ Pagada</span>', PENDIENTE: '<span class="w">Pide que lo revises</span>', DENEGADA: '<span class="no">Rechazada</span>', FALTA: '<span class="no">Falta</span>' };
+  $('afiLista').innerHTML = r.clubes.map(c => `<tr><td>${esc(c.nombre)}<td>${S[c.estado] || S.FALTA}<td class="n">${c.importe ? euros(c.importe) : '–'}<td>${esc(c.fecha || (c.estado === 'PAGADA' ? 'La dio por buena la Federación' : '–'))}<td><span class="bt">${c.url ? `<a class="enlace" href="${esc(c.url)}" target="_blank" rel="noopener">Ver</a>` : ''}${c.estado === 'PAGADA' ? '' : `<button class="o u" data-afi="PAGADA" data-c="${esc(c.codigo)}" data-n="${esc(c.nombre)}">Dar por pagada</button>`}${c.estado === 'PENDIENTE' ? `<button class="o u" data-afi="DENEGADA" data-c="${esc(c.codigo)}" data-n="${esc(c.nombre)}">Rechazar</button>` : ''}</span></tr>`).join('');
+}
+$('afiAnio').onchange = () => afiliacion('');
+$('fCuota').onsubmit = ev => { ev.preventDefault(); ocupado($('bCuota'), 'Guardando…', () => afiliacion('CUOTA', { importe: $('afiImporte').value })); };
+$('afiLista').onclick = ev => {
+  const b = ev.target.closest('[data-afi]'); if (!b) return;
+  if (!confirm(b.dataset.afi === 'PAGADA' ? `¿Dar por pagada la cuota de ${b.dataset.n}?` : `¿Rechazar el justificante de ${b.dataset.n}?`)) return;
+  ocupado(b, 'Guardando…', () => afiliacion(b.dataset.afi, { club: b.dataset.c }));
+};
 
 /* ---------- Ficha ---------- */
 function proponer() {

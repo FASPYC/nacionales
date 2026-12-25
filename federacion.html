@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Preparar campeonato nacional · FASPYC</title>
-<link rel="stylesheet" href="estilo.css?v=4">
+<link rel="stylesheet" href="estilo.css?v=5">
 </head>
 <body>
 <div class="p">
@@ -23,6 +23,14 @@
     <div class="t" style="margin-bottom:10px"><h3 style="margin:0">Campeonatos nacionales</h3><button id="bNuevo">+ Preparar campeonato nuevo</button></div>
     <div class="tabla"><table><thead><tr><th>Código<th>Campeonato<th>Fecha<th>Plazo clubes<th class="n">Inscritos<th>Situación<th></tr></thead><tbody id="lista"></tbody></table></div>
     <div id="mLista" class="m"></div>
+    <div style="margin-top:22px"><h3>Cuota de afiliación de los clubes <i>se pide una vez al año, en la primera inscripción, sea nacional o autonómica</i></h3>
+      <form id="fCuota" class="g">
+        <div class="f corto" style="grid-column:span 2"><label for="afiAnio">Año</label><select id="afiAnio"></select></div>
+        <div class="f corto" style="grid-column:span 3"><label for="afiImporte">Importe (€)</label><input id="afiImporte" inputmode="decimal" autocomplete="off"></div>
+        <div class="f" style="grid-column:span 4;align-self:end"><button id="bCuota">Guardar cuota</button></div>
+      </form>
+      <div id="mCuota" class="m"></div>
+      <div class="tabla" style="margin-top:8px"><table><thead><tr><th>Club<th>Situación<th class="n">Importe<th>Fecha del ingreso<th style="width:260px"></tr></thead><tbody id="afiLista"></tbody></table></div></div>
   </div>
 
   <div id="pFicha" class="oculto">
@@ -38,7 +46,7 @@
     </div>
   </div>
 </div>
-<script src="comun.js?v=4"></script>
-<script src="federacion.js?v=4"></script>
+<script src="comun.js?v=5"></script>
+<script src="federacion.js?v=5"></script>
 </body>
 </html>

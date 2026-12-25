@@ -13,7 +13,7 @@ let c = null, yo = {}, personas = [], ficha = null, indice = -1, pagado = { modu
 const sesion = () => ({ cto, club: yo.codigo, clave: yo.clave });
 const n2 = x => Math.round((Number(x) || 0) * 100) / 100;
 const digitos = s => String(s || '').replace(/\D/g, '').replace(/^0+/, '');
-function ver(id) { ['cargando', 'pEntrada', 'pForm', 'pEnviada'].forEach(x => $(x).classList.toggle('oculto', x !== id)); scrollTo(0, 0); }
+function ver(id) { ['cargando', 'pEntrada', 'pForm', 'pEnviada'].forEach(x => $(x).classList.toggle('oculto', x !== id)); $('pAfi').classList.add('oculto'); scrollTo(0, 0); }
 
 /* ---------- Entrada ---------- */
 (async () => {
@@ -37,6 +37,7 @@ $('fEntrada').onsubmit = ev => {
     const clave = $('clave').value.trim(), r = await pedir('clubEntrar', { cto, club: $('club').value, clave });
     $('mEntrada').textContent = r.ok ? '' : r.error;
     if (!r.ok) return;
+    if (r.estado === 'AFILIACION') { yo = Object.assign(r.club, { clave }); afi = r.afiliacion; return pintarAfi(); }
     c = r.campeonato; yo = Object.assign(r.club, { clave }); personas = r.personas; pagado = r.pagado; cubierto = r.capitanCubierto; just = r.justificantes || {}; estado = r.estado;
     if (estado === 'ENVIADA') return enviada('Inscripción enviada', r.envio);
     $('nombreClub').textContent = yo.nombre; $('responsable').value = yo.responsable || ''; $('tel').value = yo.telefono || '';
@@ -45,6 +46,36 @@ $('fEntrada').onsubmit = ev => {
     ver('pForm'); pintar(); if (!personas.length) abrir('DEPORTISTA');
   });
 };
+/* ---------- Cuota de afiliación: solo en la primera inscripción del año ---------- */
+let afi = null, afiDoc = {};
+function pintarAfi() {
+  $('pAfi').classList.toggle('oculto', !afi); if (!afi) return;
+  const a = afiDoc, espera = afi.pendiente;
+  const s = afi.ok ? '<span class="ok">✓ Comprobado</span>' : a.leyendo ? '<span class="w">Comprobando…</span>' : espera ? '<span class="w">Lo está revisando la Federación. Vuelve a entrar cuando te avise</span>'
+    : a.error ? `<span class="no">✗ ${esc(a.error)}</span>` : `<span class="no">${afi.denegada ? 'La Federación no ha aceptado el justificante. Adjunta otro' : 'Falta el justificante'}</span>`;
+  const b = afi.ok ? `<span class="ok">Vale todo ${afi.anio}</span>` : espera || a.leyendo ? '' : `<label class="u subir">Adjuntar PDF o foto<input type="file" id="fAfi" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"></label>${a.revision ? '<button class="o u" id="bAfiRev" style="margin-top:5px;width:100%">Que lo revise la Federación</button>' : ''}`;
+  $('pAfi').innerHTML = `<div class="s"><h3>Cuota de afiliación a la Federación <i>solo se pide una vez al año</i></h3><div class="tabla"><table><tr><th style="width:130px">Cuota<th class="n" style="width:90px">Importe<th>Concepto del ingreso<th>Situación<th style="width:170px"></tr>
+    <tr><td><b>Afiliación ${afi.anio}</b><td class="n"><b>${euros(afi.importe).replace(' ', '&nbsp;')}</b><td>${esc(afi.concepto)}<td>${s}<td>${b}</tr></table></div>${afi.cuenta ? `<div style="margin-top:9px"><b>Cuenta de ingreso:</b> ${esc(String(afi.cuenta).replace(/(.{4})/g, '$1 ').trim())}</div>` : ''}</div>
+    <div class="s"><div class="t"><h3 style="margin:0">Formulario de inscripción <span class="${afi.ok ? 'ok' : 'no'}" style="font-size:12px;margin-left:8px">${afi.ok ? 'ABIERTO' : 'CERRADO hasta que la cuota esté comprobada'}</span></h3>${afi.ok ? '<button id="bAfiEntrar">Entrar en el formulario</button>' : ''}</div></div>`;
+  if ($('fAfi')) $('fAfi').onchange = ev => { if (ev.target.files[0]) adjuntarAfi(ev.target.files[0]); };
+  if ($('bAfiRev')) $('bAfiRev').onclick = () => ocupado($('bAfiRev'), 'Enviando…', () => enviarAfi(true));
+  if ($('bAfiEntrar')) $('bAfiEntrar').onclick = () => { afi = null; afiDoc = {}; pintarAfi(); $('fEntrada').requestSubmit(); };
+}
+async function adjuntarAfi(f) {
+  if (!['application/pdf', 'image/jpeg', 'image/png'].includes(f.type)) { afiDoc = { error: 'Solo PDF, JPG o PNG' }; return pintarAfi(); }
+  if (f.size > 10 * 1024 * 1024 && f.type === 'application/pdf') { afiDoc = { error: 'Pesa más de 10 MB' }; return pintarAfi(); }
+  const a = afiDoc = { leyendo: true }; pintarAfi();
+  try { a.archivo = await leerArchivo(f); } catch (e) { if (a === afiDoc) { afiDoc = { error: 'No se puede abrir el archivo' }; pintarAfi(); } return; }
+  if (a === afiDoc) await enviarAfi(false);
+}
+async function enviarAfi(revision) {
+  const a = afiDoc, r = await pedir('clubAfiliacion', Object.assign(sesion(), { archivo: a.archivo, revision }));
+  if (a !== afiDoc) return;
+  a.leyendo = false; a.error = r.ok ? '' : r.error; a.revision = !!r.revision || (revision && !r.pendiente);
+  if (r.ok) afi.ok = true; else if (r.pendiente) afi.pendiente = true;
+  pintarAfi();
+}
+['club', 'clave'].forEach(x => $(x).addEventListener('input', () => { if (afi) { afi = null; afiDoc = {}; pintarAfi(); } }));
 function permitidos() {
   const t = ['DEPORTISTA'];
   if (c.reservas === 'SI') t.push('RESERVA');

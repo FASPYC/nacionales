@@ -109,6 +109,10 @@ function nacClubEntrar_(p) {
   const club = nacClub_(p);
   const s = nacSituacion_(d, club);
   if (s.estado === 'CERRADO') return { ok: false, error: 'El plazo de inscripción está cerrado.' };
+  if (s.estado === 'NUEVA') {
+    const a = nacAfiliacion_(d, club);
+    if (!a.ok) return { ok: true, estado: 'AFILIACION', club: { codigo: club.codigo, nombre: club.nombre }, afiliacion: a };
+  }
   const r = { ok: true, estado: s.estado, club: club, campeonato: nacParaClub_(d), personas: [], pagado: { modulo: 0, ropa: 0 },
               capitanCubierto: nacCapitanLibre_(d, club.codigo) };
   if (s.envio) {
@@ -526,6 +530,7 @@ function nacClubEnviar_(p) {
     const s = nacSituacion_(d, club);
     if (s.estado === 'CERRADO') return { ok: false, error: 'El plazo de inscripción está cerrado.' };
     if (s.estado === 'ENVIADA') return { ok: false, error: 'Tu inscripción ya está enviada. Para cambiarla, pide permiso.' };
+    if (s.estado === 'NUEVA' && !nacAfiliacion_(d, club).ok) return { ok: false, error: 'Falta la cuota de afiliación del club. Vuelve a entrar para adjuntarla.' };
     const fallos = [], personas = [], vistos = {};
     (p.personas || []).slice(0, 60).forEach(function (x) {
       const r = nacRevisar_(x, d, club, s.envio);
